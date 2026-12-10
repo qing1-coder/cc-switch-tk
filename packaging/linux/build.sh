@@ -13,8 +13,8 @@ BUILD="$ROOT/build/packaging"
 OUT="$ROOT/dist/release"
 ARCH="$(uname -m)"
 case "$ARCH" in
-    x86_64|amd64) DEBARCH="amd64" ;;
-    aarch64|arm64) DEBARCH="arm64" ;;
+    x86_64|amd64) DEBARCH="amd64"; DEFAULT_SKIP_APPIMAGE=0 ;;
+    aarch64|arm64) DEBARCH="arm64"; DEFAULT_SKIP_APPIMAGE=1 ;;
     *) echo "不支持的架构: $ARCH" >&2; exit 1 ;;
 esac
 
@@ -30,6 +30,9 @@ echo "==> 使用 $PY，构建 PyInstaller onedir"
     --paths "$ROOT" --hidden-import cc_switch.gui \
     --specpath "$BUILD" \
     packaging/entry_gui.py
+
+echo "==> 打包便携版 tar.gz"
+tar -C "$ROOT/dist" -czf "$OUT/CC-Switch-$VERSION-$ARCH-portable.tar.gz" "$APP"
 
 echo "==> 冒烟测试打包后的程序"
 TMP_CONFIG="$(mktemp -d)"
@@ -54,7 +57,7 @@ ln -sf "$APP.png" "$APPDIR/.DirIcon"
 cp packaging/linux/cc-switch.desktop "$APPDIR/$APP.desktop"
 
 TOOL="$BUILD/appimagetool-$ARCH.AppImage"
-SKIP_APPIMAGE="${SKIP_APPIMAGE:-0}"
+SKIP_APPIMAGE="${SKIP_APPIMAGE:-$DEFAULT_SKIP_APPIMAGE}"
 if [ "$SKIP_APPIMAGE" = "0" ] && [ ! -x "$TOOL" ]; then
     echo "   下载 appimagetool"
     if ! curl -fsSL --retry 2 --connect-timeout 15 -o "$TOOL" \
@@ -78,7 +81,7 @@ if [ "$SKIP_APPIMAGE" = "0" ]; then
         --appimage-extract-and-run --selftest
     rm -rf "$TMP_CONFIG" "$TMP_CLAUDE"
 else
-    echo "   已跳过 AppImage（SKIP_APPIMAGE=1 或下载失败）"
+    echo "   已跳过 AppImage（SKIP_APPIMAGE=1、下载失败或该架构不支持）"
 fi
 
 echo "==> 构建 .deb"

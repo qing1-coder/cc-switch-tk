@@ -19,8 +19,8 @@ macOS 上。
 |------|------|----------|
 | Windows 10/11 x64 | `CC-Switch-<版本>-Setup.exe` | 双击，按向导下一步即可，自动创建桌面和开始菜单快捷方式。 |
 | Windows 便携版 | `CC-Switch-<版本>-portable.exe` | 双击运行，不写注册表、不安装。 |
-| Linux x86_64 | `CC-Switch-<版本>-x86_64.AppImage` | 右键属性勾选“允许执行”，然后双击；或 `chmod +x` 后运行。 |
-| Debian / Ubuntu / 麒麟 | `cc-switch-tk_<版本>_amd64.deb` | 双击安装，或 `sudo apt install ./cc-switch-tk_*.deb`。 |
+| Linux x86_64 | `CC-Switch-<版本>-x86_64.AppImage` / `cc-switch-tk_<版本>_amd64.deb` | AppImage：右键属性勾选“允许执行”后双击；deb：双击安装，或 `sudo apt install ./cc-switch-tk_*.deb`。 |
+| Linux arm64 | `cc-switch-tk_<版本>_arm64.deb` / `CC-Switch-<版本>-aarch64-portable.tar.gz` | 双击安装 deb；或解压 tar.gz 后运行 `cc-switch/cc-switch`。 |
 
 - Windows 安装包没有代码签名，SmartScreen 可能提示“Windows 已保护你的电脑”：
   点 **更多信息 → 仍要运行**。
@@ -28,7 +28,8 @@ macOS 上。
   `./CC-Switch-*.AppImage --appimage-extract-and-run`。
 - 安装包已内置 Python 和 Tkinter，**不需要**另外安装 Python。
 - Linux 包基于 Ubuntu 20.04（glibc 2.31）构建，兼容麒麟 V10、Debian 11、RHEL 9
-  及更新系统，同时提供 **x86_64** 和 **aarch64/arm64** 两个架构。
+  及更新系统，同时提供 **x86_64** 和 **aarch64/arm64** 两个架构。AppImage 仅提供
+  x86_64；arm64 用户请用 `.deb` 或便携 tar.gz。
 
 ## 功能
 

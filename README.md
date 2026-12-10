@@ -20,8 +20,8 @@ Prebuilt packages are published on the [Releases](https://github.com/qing1-coder
 |--------|------|----------------|
 | Windows 10/11 x64 | `CC-Switch-<version>-Setup.exe` | Double-click and follow the wizard. Desktop and Start-menu shortcuts are created. |
 | Windows (portable) | `CC-Switch-<version>-portable.exe` | Double-click; nothing is installed. |
-| Linux x86_64 | `CC-Switch-<version>-x86_64.AppImage` | Make it executable and double-click, or run it from a terminal. |
-| Debian / Ubuntu / Kylin | `cc-switch-tk_<version>_amd64.deb` | Double-click, or `sudo apt install ./cc-switch-tk_*.deb`. |
+| Linux x86_64 | `CC-Switch-<version>-x86_64.AppImage` / `cc-switch-tk_<version>_amd64.deb` | AppImage: make it executable and double-click. deb: double-click, or `sudo apt install ./cc-switch-tk_*.deb`. |
+| Linux arm64 | `cc-switch-tk_<version>_arm64.deb` / `CC-Switch-<version>-aarch64-portable.tar.gz` | Double-click the deb, or extract the tarball and run `cc-switch/cc-switch`. |
 
 - Windows builds are unsigned, so SmartScreen may show "Windows protected your PC":
   click **More info → Run anyway**.
@@ -30,7 +30,8 @@ Prebuilt packages are published on the [Releases](https://github.com/qing1-coder
 - These packages bundle Python and Tkinter; you do **not** need to install Python.
 - Linux packages are built against Ubuntu 20.04 (glibc 2.31) for compatibility
   with Kylin V10, Debian 11, RHEL 9 and newer, and are published for both
-  **x86_64** and **aarch64/arm64**.
+  **x86_64** and **aarch64/arm64**. AppImage is x86_64-only; arm64 users should
+  use the `.deb` or the portable tarball.
 
 ## Features
 
