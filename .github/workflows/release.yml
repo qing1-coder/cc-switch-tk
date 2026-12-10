@@ -159,12 +159,22 @@ jobs:
             exit 1
           fi
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
-          else
-            gh release create "$GITHUB_REF_NAME" "${files[@]}" \
-              --title "CC Switch ${GITHUB_REF_NAME#v}" \
-              --generate-notes
+            gh release delete "$GITHUB_REF_NAME" --yes
           fi
-          echo "== assets after upload =="
-          gh release view "$GITHUB_REF_NAME" --json assets \
-            --jq '.assets[].name' || true
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" \
+            --title "CC Switch ${GITHUB_REF_NAME#v}" \
+            --generate-notes
+
+          assets="$(gh release view "$GITHUB_REF_NAME" --json assets \
+            --jq '.assets[].name' 2>&1 || true)"
+          {
+            echo "### Release assets"
+            echo '```'
+            echo "$assets"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice::assets after create: $(echo "$assets" | tr '\n' ' ')"
+          if ! echo "$assets" | grep -q 'CC-Switch'; then
+            echo "::error::release assets missing after upload: $assets"
+            exit 1
+          fi
