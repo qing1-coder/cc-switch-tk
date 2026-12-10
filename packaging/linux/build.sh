@@ -2,7 +2,8 @@
 # 构建 Linux 独立可执行版本：PyInstaller onedir + AppImage + .deb
 # 用法: ./packaging/linux/build.sh [版本号]
 # 输出: dist/release/
-set -euo pipefail
+set -Eeuo pipefail
+trap 'rc=$?; echo "::error::build.sh failed at line $LINENO (exit $rc): $BASH_COMMAND"; exit $rc' ERR
 
 VERSION="${1:-2.0.0}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
