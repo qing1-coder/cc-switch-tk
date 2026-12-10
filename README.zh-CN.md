@@ -27,6 +27,8 @@ macOS 上。
 - 部分发行版运行 AppImage 需要 FUSE；若无法启动，执行
   `./CC-Switch-*.AppImage --appimage-extract-and-run`。
 - 安装包已内置 Python 和 Tkinter，**不需要**另外安装 Python。
+- Linux 包基于 Ubuntu 20.04（glibc 2.31）构建，兼容麒麟 V10、Debian 11、RHEL 9
+  及更新系统，同时提供 **x86_64** 和 **aarch64/arm64** 两个架构。
 
 ## 功能
 

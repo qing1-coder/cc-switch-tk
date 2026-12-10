@@ -68,6 +68,14 @@ fi
 if [ "$SKIP_APPIMAGE" = "0" ]; then
     ARCH="$ARCH" VERSION="$VERSION" "$TOOL" --appimage-extract-and-run \
         "$APPDIR" "$OUT/CC-Switch-$VERSION-$ARCH.AppImage"
+
+    echo "==> AppImage 冒烟测试"
+    TMP_CONFIG="$(mktemp -d)"
+    TMP_CLAUDE="$(mktemp -d)"
+    CC_SWITCH_CONFIG_DIR="$TMP_CONFIG" CLAUDE_CONFIG_DIR="$TMP_CLAUDE" \
+        "${RUNNER[@]}" "$OUT/CC-Switch-$VERSION-$ARCH.AppImage" \
+        --appimage-extract-and-run --selftest
+    rm -rf "$TMP_CONFIG" "$TMP_CLAUDE"
 else
     echo "   已跳过 AppImage（SKIP_APPIMAGE=1 或下载失败）"
 fi
@@ -114,6 +122,16 @@ chmod 755 "$DEB/DEBIAN/postinst" "$DEB/DEBIAN/postrm"
 
 dpkg-deb --root-owner-group --build "$DEB" \
     "$OUT/cc-switch-tk_${VERSION}_${DEBARCH}.deb"
+
+echo "==> .deb 冒烟测试"
+EXTRACT="$BUILD/deb-extract"
+rm -rf "$EXTRACT"
+dpkg-deb -x "$OUT/cc-switch-tk_${VERSION}_${DEBARCH}.deb" "$EXTRACT"
+TMP_CONFIG="$(mktemp -d)"
+TMP_CLAUDE="$(mktemp -d)"
+CC_SWITCH_CONFIG_DIR="$TMP_CONFIG" CLAUDE_CONFIG_DIR="$TMP_CLAUDE" \
+    "${RUNNER[@]}" "$EXTRACT/opt/cc-switch/cc-switch" --selftest
+rm -rf "$TMP_CONFIG" "$TMP_CLAUDE" "$EXTRACT"
 
 echo "==> 完成"
 ls -lh "$OUT"

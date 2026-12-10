@@ -28,6 +28,9 @@ Prebuilt packages are published on the [Releases](https://github.com/qing1-coder
 - Some distributions need FUSE for AppImage. If it does not start, run
   `./CC-Switch-*.AppImage --appimage-extract-and-run`.
 - These packages bundle Python and Tkinter; you do **not** need to install Python.
+- Linux packages are built against Ubuntu 20.04 (glibc 2.31) for compatibility
+  with Kylin V10, Debian 11, RHEL 9 and newer, and are published for both
+  **x86_64** and **aarch64/arm64**.
 
 ## Features
 
