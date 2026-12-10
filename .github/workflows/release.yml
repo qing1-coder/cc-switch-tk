@@ -149,10 +149,22 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
+          echo "workspace: $PWD"
+          find release -maxdepth 3 -type f -printf '%p %s bytes\n' || true
+          mapfile -d '' files < <(find release -maxdepth 3 -type f -print0)
+          echo "matched ${#files[@]} files"
+          echo "::notice::release files (${#files[@]}): ${files[*]}"
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "::error::no release artifacts were downloaded"
+            exit 1
+          fi
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" release/* --clobber
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
           else
-            gh release create "$GITHUB_REF_NAME" release/* \
+            gh release create "$GITHUB_REF_NAME" "${files[@]}" \
               --title "CC Switch ${GITHUB_REF_NAME#v}" \
               --generate-notes
           fi
+          echo "== assets after upload =="
+          gh release view "$GITHUB_REF_NAME" --json assets \
+            --jq '.assets[].name' || true
