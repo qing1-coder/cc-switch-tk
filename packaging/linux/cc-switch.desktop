@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=CC Switch
+Name[zh_CN]=CC Switch 配置切换
+GenericName=Claude Code Configuration Switcher
+Comment=Save and one-click switch Claude Code API configurations
+Comment[zh_CN]=保存多套 Claude Code 配置，一键切换 settings.json
+Exec=cc-switch
+Icon=cc-switch
+Terminal=false
+Categories=Development;Utility;
+Keywords=claude;code;anthropic;api;config;switch;
+StartupNotify=true
+StartupWMClass=cc-switch

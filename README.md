@@ -12,6 +12,23 @@ Save named profiles — API base URL, token, models and any extra `ANTHROPIC_*` 
 It uses **Tkinter only**, so there are no third-party runtime dependencies and the
 same code runs on Windows, Linux and macOS.
 
+## Download (no Python required)
+
+Prebuilt packages are published on the [Releases](https://github.com/qing1-coder/cc-switch-tk/releases) page:
+
+| System | File | How to install |
+|--------|------|----------------|
+| Windows 10/11 x64 | `CC-Switch-<version>-Setup.exe` | Double-click and follow the wizard. Desktop and Start-menu shortcuts are created. |
+| Windows (portable) | `CC-Switch-<version>-portable.exe` | Double-click; nothing is installed. |
+| Linux x86_64 | `CC-Switch-<version>-x86_64.AppImage` | Make it executable and double-click, or run it from a terminal. |
+| Debian / Ubuntu / Kylin | `cc-switch-tk_<version>_amd64.deb` | Double-click, or `sudo apt install ./cc-switch-tk_*.deb`. |
+
+- Windows builds are unsigned, so SmartScreen may show "Windows protected your PC":
+  click **More info → Run anyway**.
+- Some distributions need FUSE for AppImage. If it does not start, run
+  `./CC-Switch-*.AppImage --appimage-extract-and-run`.
+- These packages bundle Python and Tkinter; you do **not** need to install Python.
+
 ## Features
 
 - **Named profiles** — keep DeepSeek, an internal gateway, a proxy, … side by side.
@@ -43,7 +60,7 @@ On Fedora / openEuler:
 sudo dnf install python3 python3-tkinter
 ```
 
-## Install
+## Install from source
 
 ### Linux
 
@@ -136,6 +153,14 @@ GUI tests need a display. On headless Linux:
 
 ```bash
 xvfb-run -a python3 -m unittest discover -s tests -v
+```
+
+Build the standalone packages locally (PyInstaller; AppImage needs network access
+to fetch `appimagetool`):
+
+```bash
+bash packaging/linux/build.sh 2.0.0          # Linux: AppImage + .deb
+powershell -File packaging/windows/build.ps1 -Version 2.0.0   # Windows: exe + Setup
 ```
 
 Regenerate the icon (requires Pillow):

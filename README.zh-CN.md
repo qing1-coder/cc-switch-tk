@@ -11,6 +11,23 @@ CC Switch 是一个给 [Claude Code](https://claude.com/claude-code) 用的小�
 界面只用 **Tkinter**，没有第三方运行依赖，同一份代码可以跑在 Windows、Linux 和
 macOS 上。
 
+## 下载即用（无需安装 Python）
+
+预编译安装包发布在 [Releases](https://github.com/qing1-coder/cc-switch-tk/releases) 页面：
+
+| 系统 | 文件 | 安装方式 |
+|------|------|----------|
+| Windows 10/11 x64 | `CC-Switch-<版本>-Setup.exe` | 双击，按向导下一步即可，自动创建桌面和开始菜单快捷方式。 |
+| Windows 便携版 | `CC-Switch-<版本>-portable.exe` | 双击运行，不写注册表、不安装。 |
+| Linux x86_64 | `CC-Switch-<版本>-x86_64.AppImage` | 右键属性勾选“允许执行”，然后双击；或 `chmod +x` 后运行。 |
+| Debian / Ubuntu / 麒麟 | `cc-switch-tk_<版本>_amd64.deb` | 双击安装，或 `sudo apt install ./cc-switch-tk_*.deb`。 |
+
+- Windows 安装包没有代码签名，SmartScreen 可能提示“Windows 已保护你的电脑”：
+  点 **更多信息 → 仍要运行**。
+- 部分发行版运行 AppImage 需要 FUSE；若无法启动，执行
+  `./CC-Switch-*.AppImage --appimage-extract-and-run`。
+- 安装包已内置 Python 和 Tkinter，**不需要**另外安装 Python。
+
 ## 功能
 
 - **多套配置档案** —— DeepSeek、公司网关、代理…… 各存一份，随时切换。
@@ -41,7 +58,7 @@ Fedora / openEuler：
 sudo dnf install python3 python3-tkinter
 ```
 
-## 安装
+## 从源码安装
 
 ### Linux
 
@@ -133,6 +150,13 @@ python3 -m unittest discover -s tests -v
 
 ```bash
 xvfb-run -a python3 -m unittest discover -s tests -v
+```
+
+本地构建独立安装包（需要网络下载 `appimagetool`）：
+
+```bash
+bash packaging/linux/build.sh 2.0.0          # Linux: AppImage + .deb
+powershell -File packaging/windows/build.ps1 -Version 2.0.0   # Windows: exe + Setup
 ```
 
 重新生成图标（需要 Pillow）：

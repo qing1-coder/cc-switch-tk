@@ -62,6 +62,24 @@ def cmd_apply(profiles, ident):
     return 0
 
 
+def cmd_selftest():
+    """验证打包后的程序能加载 Tk（供 CI 和 AppImage/deb 冒烟测试）。"""
+    try:
+        import tkinter as tk
+    except Exception as exc:
+        if sys.stderr is not None:
+            print("Tk 不可用：%s" % exc, file=sys.stderr)
+        return 1
+    root = tk.Tk()
+    root.withdraw()
+    root.update()
+    version = tk.TkVersion
+    root.destroy()
+    if sys.stdout is not None:
+        print("Tk %s OK" % version)
+    return 0
+
+
 def cmd_test(profiles, ident, model=None):
     profile = core.find_profile(profiles, ident)
     if not profile:
@@ -91,6 +109,8 @@ def build_parser():
     group.add_argument("--test", nargs="+", metavar=("名称|ID", "模型"),
                        help="测试连通性与延迟，可选指定模型")
     group.add_argument("--gui", action="store_true", help="启动图形界面")
+    group.add_argument("--selftest", action="store_true",
+                       help=argparse.SUPPRESS)
     parser.add_argument("--version", action="version",
                         version="%s %s" % (core.APP_NAME, core.APP_VERSION))
     return parser
@@ -119,6 +139,8 @@ def main(argv=None):
     if args.gui:
         from .gui import main as gui_main
         return gui_main()
+    if args.selftest:
+        return cmd_selftest()
     if not any((args.list, args.current, args.apply, args.test)):
         parser.print_help()
         return 2
