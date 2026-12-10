@@ -40,13 +40,50 @@ if ($cliTest.ExitCode -ne 0) { throw "CLI self-test failed with exit code $($cli
 Copy-Item "dist\CC-Switch.exe" `
     (Join-Path $Out "CC-Switch-$Version-portable.exe") -Force
 
-$iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
-if (Test-Path $iscc) {
+$iscc = $null
+$isccCommand = Get-Command iscc.exe -ErrorAction SilentlyContinue
+if ($isccCommand) {
+    $iscc = $isccCommand.Source
+} else {
+    $found = Get-ChildItem "C:\Program Files (x86)\Inno Setup*\ISCC.exe" `
+        -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($found) { $iscc = $found.FullName }
+}
+if ($iscc) {
     Write-Host "==> 构建安装包"
     & $iscc "/DAppVersion=$Version" "packaging\windows\installer.iss"
     if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+
+    Write-Host "==> 安装/卸载冒烟测试"
+    $setup = Get-ChildItem (Join-Path $Out "CC-Switch-*-Setup.exe") |
+        Select-Object -First 1
+    if ($setup) {
+        $tempRoot = $env:RUNNER_TEMP
+        if (-not $tempRoot) { $tempRoot = $env:TEMP }
+        $installDir = Join-Path $tempRoot "cc-switch-install"
+        if (Test-Path $installDir) { Remove-Item $installDir -Recurse -Force }
+        $install = Start-Process -FilePath $setup.FullName -Wait -PassThru `
+            -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART",
+                            "/DIR=`"$installDir`"")
+        if ($install.ExitCode -ne 0) {
+            throw "installer failed with exit code $($install.ExitCode)"
+        }
+        $installedExe = Join-Path $installDir "CC-Switch.exe"
+        if (-not (Test-Path $installedExe)) { throw "installed exe not found" }
+        $installedTest = Start-Process -FilePath $installedExe `
+            -ArgumentList "--selftest" -Wait -PassThru
+        if ($installedTest.ExitCode -ne 0) {
+            throw "installed app self-test failed"
+        }
+        $uninstaller = Get-ChildItem $installDir -Filter "unins*.exe" |
+            Select-Object -First 1
+        if ($uninstaller) {
+            Start-Process -FilePath $uninstaller.FullName -Wait `
+                -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART")
+        }
+    }
 } else {
-    Write-Warning "未找到 Inno Setup（$iscc），跳过 Setup.exe"
+    Write-Warning "未找到 Inno Setup，跳过 Setup.exe"
 }
 
 Write-Host "==> 完成"
