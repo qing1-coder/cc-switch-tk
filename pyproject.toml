@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cc-switch-tk"
+version = "2.0.0"
+description = "A tiny cross-platform GUI to save and one-click switch Claude Code API configurations"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "qing1-coder" }]
+keywords = ["claude", "claude-code", "anthropic", "configuration", "switcher", "tkinter"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Win32 (MS Windows)",
+    "Environment :: X11 Applications",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Utilities",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["build", "Pillow"]
+
+[project.scripts]
+cc-switch = "cc_switch.cli:main"
+
+[project.gui-scripts]
+cc-switch-gui = "cc_switch.gui:main"
+
+[project.urls]
+Homepage = "https://github.com/qing1-coder/cc-switch-tk"
+Issues = "https://github.com/qing1-coder/cc-switch-tk/issues"
+
+[tool.setuptools.packages.find]
+include = ["cc_switch*"]
+
+[tool.setuptools.package-data]
+cc_switch = ["assets/*"]
